@@ -1,0 +1,109 @@
+/// The theme's colours. Every hex on the page comes from this file.
+namespace starri.palette
+
+pub struct Tone {
+    pub name: str
+    pub dark: str
+    pub light: str
+}
+
+/// Neutral tones come first, then the accents.
+pub const NEUTRALS: u64 = 11
+
+pub const TONES: [Tone; 20] = [
+    Tone { name: "base", dark: "#1c202e", light: "#eef1f7" },
+    Tone { name: "mantle", dark: "#171a26", light: "#e4e8f1" },
+    Tone { name: "crust", dark: "#12151f", light: "#d9deea" },
+    Tone { name: "surface0", dark: "#252a3a", light: "#dde2ee" },
+    Tone { name: "surface1", dark: "#2f3547", light: "#cdd4e4" },
+    Tone { name: "surface2", dark: "#3b4258", light: "#bcc5da" },
+    Tone { name: "overlay0", dark: "#565f7a", light: "#8a93ad" },
+    Tone { name: "overlay1", dark: "#6b7491", light: "#747d99" },
+    Tone { name: "overlay2", dark: "#8089a8", light: "#5f6985" },
+    Tone { name: "subtext", dark: "#a3adc9", light: "#4a5372" },
+    Tone { name: "text", dark: "#cdd5ee", light: "#2b3250" },
+    Tone { name: "red", dark: "#ec7b8f", light: "#b93656" },
+    Tone { name: "orange", dark: "#e8a27c", light: "#a85a2a" },
+    Tone { name: "yellow", dark: "#e6c888", light: "#8a6508" },
+    Tone { name: "green", dark: "#a6cf8e", light: "#3f7428" },
+    Tone { name: "teal", dark: "#82d0c4", light: "#17766f" },
+    Tone { name: "cyan", dark: "#88c8e6", light: "#17708f" },
+    Tone { name: "blue", dark: "#86a7ee", light: "#3558b8" },
+    Tone { name: "purple", dark: "#b79df0", light: "#6a47bd" },
+    Tone { name: "pink", dark: "#e8a0c8", light: "#a83f84" },
+]
+
+pub struct Slot {
+    pub name: str
+    pub hex: str
+}
+
+pub const ANSI_NORMAL: [Slot; 8] = [
+    Slot { name: "black", hex: "#2f3547" },
+    Slot { name: "red", hex: "#ec7b8f" },
+    Slot { name: "green", hex: "#a6cf8e" },
+    Slot { name: "yellow", hex: "#e6c888" },
+    Slot { name: "blue", hex: "#86a7ee" },
+    Slot { name: "magenta", hex: "#b79df0" },
+    Slot { name: "cyan", hex: "#88c8e6" },
+    Slot { name: "white", hex: "#a3adc9" },
+]
+
+pub const ANSI_BRIGHT: [Slot; 8] = [
+    Slot { name: "black", hex: "#6b7491" },
+    Slot { name: "red", hex: "#ec7b8f" },
+    Slot { name: "green", hex: "#a6cf8e" },
+    Slot { name: "yellow", hex: "#e6c888" },
+    Slot { name: "blue", hex: "#86a7ee" },
+    Slot { name: "magenta", hex: "#e8a0c8" },
+    Slot { name: "cyan", hex: "#82d0c4" },
+    Slot { name: "white", hex: "#cdd5ee" },
+]
+
+/// The dark hex of a tone, or an empty string if there is no such tone.
+pub fn dark(name: str) -> str {
+    for t in TONES {
+        if t.name == name { return t.dark.clone() }
+    }
+    ""
+}
+
+/// The `--sn-*` custom properties for one theme.
+pub fn tokens(light: bool) -> str {
+    let out = ""
+    for t in TONES {
+        let hex = if light { t.light.clone() } else { t.dark.clone() }
+        out.push("  --sn-${t.name}: $hex;\n")
+    }
+    out
+}
+
+fn nibble(b: u8) -> u64 {
+    match std.enc.hex_nibble(b) {
+        .Some(v) => v.to_u64()
+        .None => 0
+    }
+}
+
+/// One sRGB channel of a `#rrggbb` colour, 0 to 255.
+pub fn channel(hex: str, index: u64) -> u64 {
+    let at = 1 + index * 2
+    nibble(hex.byte(at)) * 16 + nibble(hex.byte(at + 1))
+}
+
+/// WCAG relative luminance, 0 to 1.
+pub fn luminance(hex: str) -> f64 {
+    let weights: [f64; 3] = [0.2126, 0.7152, 0.0722]
+    let sum: f64 = 0.0
+    for i in 0..3u64 {
+        let v = channel(hex, i).to_f64() / 255.0
+        let lin = if v <= 0.03928 { v / 12.92 } else { std.f64.pow((v + 0.055) / 1.055, 2.4) }
+        sum += weights[i] * lin
+    }
+    sum
+}
+
+/// Text colour that stays readable on top of `hex`.
+pub fn ink(hex: str) -> str {
+    if luminance(hex) > 0.38 { "#12151f" } else { "#eef1f7" }
+}

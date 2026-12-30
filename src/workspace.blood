@@ -1,0 +1,5 @@
+/// The Starri Night preview page: markup, styles and behaviour, all written in Blood.
+Workspace {
+    members: [".", "web"]
+    toolchain: "0.0.27"
+}

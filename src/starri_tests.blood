@@ -1,0 +1,43 @@
+namespace starri.tests
+
+test "ink stays readable on light and dark swatches" {
+    assert starri.palette.ink("#1c202e") == "#eef1f7"
+    assert starri.palette.ink("#eef1f7") == "#12151f"
+    assert starri.palette.channel("#86a7ee", 2) == 238
+}
+
+test "every tone has two well formed hexes" {
+    for t in starri.palette.TONES {
+        assert t.dark.len() == 7 && t.light.len() == 7
+        assert t.dark.starts_with("#") && t.light.starts_with("#")
+    }
+}
+
+test "highlight wraps runs and escapes text" {
+    assert starri.html.highlight("‹k:if› a < b") == "<span class=\"k\">if</span> a &lt; b"
+    assert starri.html.highlight("‹o::›") == "<span class=\"o\">:</span>"
+    assert starri.html.highlight("") == ""
+}
+
+test "the sky is the same on every build" {
+    assert starri.sky.render() == starri.sky.render()
+    assert starri.sky.tenths(9.96) == "10.0"
+}
+
+test "footer numbers count from zero to their value" {
+    assert starri.motion.count_at(20, 0.0) == 0
+    assert starri.motion.count_at(20, 5000.0) == 20
+    assert starri.motion.count_at(20, 550.0) == 18
+}
+
+test "scroll progress stays between 0 and 1" {
+    assert starri.motion.scrolled(50.0, 200.0) == 0.25
+    assert starri.motion.scrolled(300.0, 200.0) == 1.0
+    assert starri.motion.scrolled(10.0, 0.0) == 0.0
+}
+
+test "a light link beats the saved theme" {
+    assert starri.motion.starts_light("dark", "?light")
+    assert starri.motion.starts_light("light", "")
+    assert !starri.motion.starts_light("", "")
+}

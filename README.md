@@ -127,4 +127,18 @@ Based on one of my old usernames "Starri" I have created this theme which takes 
 
 The terminal background is `#1c202e` and foreground is `#cdd5ee`!!
 
+## Preview page
+
+`preview.html` is written in [Blood](https://github.com/anomalyco/blood). The source is in `src/`: the markup, styles and night sky are rendered when you build it, and the buttons, tabs and scroll effects run as WebAssembly. A few lines of JavaScript in `src/loader.blood` start the WebAssembly, because browsers can't load it any other way.
+
+To rebuild it you need Blood 0.0.27, Clang 16+ and `wasm-ld`:
+
+```sh
+cd src
+blood test
+blood run
+```
+
+Edit the `.blood` files, not `preview.html`.
+
 they said i cant say uwu and meow too much itherwise people won't want to use the theme :c

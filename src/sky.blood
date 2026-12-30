@@ -1,0 +1,64 @@
+/// The night sky: three drifting star layers and a few shooting stars.
+///
+/// Positions come from a seeded generator, so every build draws the same sky.
+namespace starri.sky
+
+@derive(Copy)
+pub struct Dice {
+    seed: u64
+}
+
+/// The next value in 0 to 1 (Lehmer generator, modulus 2^31 - 1).
+pub fn Dice.roll(mut d: Dice) -> f64 {
+    d.seed = d.seed * 16807 % 2147483647
+    d.seed.to_f64() / 2147483647.0
+}
+
+fn round(x: f64) -> u64 { std.f64.floor(x + 0.5).to_u64() }
+
+/// `x` with one decimal place, for CSS.
+pub fn tenths(x: f64) -> str {
+    let n = round(x * 10.0)
+    "${n / 10}.${n % 10}"
+}
+
+struct Layer {
+    stars: u64
+    size: u64
+    seconds: u64
+    class: str
+    extra: str
+}
+
+const LAYERS: [Layer; 3] = [
+    Layer { stars: 750, size: 1, seconds: 60, class: "layer", extra: "" },
+    Layer { stars: 200, size: 2, seconds: 110, class: "layer twinkle", extra: "" },
+    Layer { stars: 50, size: 3, seconds: 170, class: "layer twinkle", extra: ";animation-delay:0s,-2.5s" },
+]
+
+const METEORS: u64 = 5
+
+pub fn render() -> str {
+    let dice = Dice { seed: 11 }
+    let out = "<div class=\"space\" aria-hidden=\"true\">\n"
+    for layer in LAYERS {
+        out.push("<div class=\"${layer.class}\" style=\"--s:${layer.size}px;--t:${layer.seconds}s${layer.extra};--sh:")
+        for i in 0..layer.stars {
+            if i > 0 { out.push(",") }
+            let x = round(dice.roll() * 2600.0)
+            let y = round(dice.roll() * 2000.0)
+            out.push("${x}px ${y}px var(--star)")
+        }
+        out.push("\"></div>\n")
+    }
+    out.push("</div>\n<div class=\"meteors\" aria-hidden=\"true\"><div class=\"night\">\n")
+    for m in 0..METEORS {
+        let left = tenths(10.0 + dice.roll() * 55.0)
+        let top = tenths(15.0 + dice.roll() * 70.0)
+        let length = tenths(9.0 + dice.roll() * 6.0)
+        let delay = tenths(m.to_f64() * 2.6 + dice.roll() * 3.0)
+        out.push("<div class=\"meteor\" style=\"left:$left%;top:$top%;--d:${length}s;--delay:${delay}s\"></div>\n")
+    }
+    out.push("</div></div>\n")
+    out
+}

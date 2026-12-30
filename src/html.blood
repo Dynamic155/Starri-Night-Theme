@@ -1,0 +1,72 @@
+/// Small helpers for writing HTML.
+namespace starri.html
+
+/// Appends one byte of text, escaped for HTML.
+fn push_escaped(mut out: std.bytes.Bytes, b: u8) {
+    match b {
+        '&' => out.push_str("&amp;")
+        '<' => out.push_str("&lt;")
+        '>' => out.push_str("&gt;")
+        _ => out.push_byte(b)
+    }
+}
+
+/// `‹` and `›` are E2 80 B9 and E2 80 BA in UTF-8.
+fn marker(line: str, at: u64) -> u8 {
+    if at + 2 < line.len() && line.byte(at) == 0xe2 && line.byte(at + 1) == 0x80 { line.byte(at + 2) } else { 0 }
+}
+
+/// Turns `‹class:text›` runs into spans and escapes everything else.
+pub fn highlight(line: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(line.len() * 3)
+    let i: u64 = 0
+    while i < line.len() {
+        let m = marker(line, i)
+        if m == 0xb9 {
+            out.push_str("<span class=\"")
+            i += 3
+            while line.byte(i) != ':' {
+                out.push_byte(line.byte(i))
+                i += 1
+            }
+            out.push_str("\">")
+            i += 1
+        } else if m == 0xba {
+            out.push_str("</span>")
+            i += 3
+        } else {
+            push_escaped(mut out, line.byte(i))
+            i += 1
+        }
+    }
+    out.to_str() ?? ""
+}
+
+/// A numbered code listing.
+pub fn code(source: str, attrs: str) -> str {
+    let out = "<pre class=\"code\"$attrs>"
+    for line in source.split("\n") {
+        out.push("<span class=\"ln\">${highlight(line)}</span>")
+    }
+    out.push("</pre>\n")
+    out
+}
+
+/// Terminal output. Each line carries its index so the lines can appear one after another.
+pub fn terminal(source: str) -> str {
+    let out = "<pre>"
+    let i: u64 = 0
+    for line in source.split("\n") {
+        out.push("<span class=\"tl\" style=\"--i:$i\">${highlight(line)}</span>")
+        i += 1
+    }
+    out.push("</pre>\n")
+    out
+}
+
+/// Attributes for an element that fades in on scroll. `kind-index` is the key the runtime gets back.
+pub fn reveal(class: str, kind: str, index: u64, style: str) -> str {
+    let delay = index % 4 * 80
+    let sep = if class.is_empty() { "" } else { " " }
+    "class=\"$class${sep}rv\" style=\"--rd:${delay}ms;$style\" data-see=\"$kind-$index\""
+}

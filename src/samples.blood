@@ -1,0 +1,74 @@
+/// Text shown in the code and terminal windows. `‹class:text›` marks a coloured run.
+namespace starri.samples
+
+pub const TOKENS_CSS: str = r#"‹c:/* Starri Night: dark */›
+‹tg::root›‹o:,› ‹o:[›‹at:data-theme›‹o:=›‹s:"dark"›‹o:]› ‹o:{›
+  ‹pr:--sn-base›‹o::› ‹n:#1c202e›‹o:;›
+  ‹pr:--sn-surface0›‹o::› ‹n:#252a3a›‹o:;›
+  ‹pr:--sn-text›‹o::› ‹n:#cdd5ee›‹o:;›
+  ‹pr:--sn-blue›‹o::› ‹n:#86a7ee›‹o:;›
+  ‹pr:--sn-purple›‹o::› ‹n:#b79df0›‹o:;›
+‹o:}›
+
+‹c:/* Semantic aliases */›
+‹tg::root› ‹o:{›
+  ‹pr:--bg›‹o::› ‹f:var›‹o:(›‹v:--sn-base›‹o:);›
+  ‹pr:--fg›‹o::› ‹f:var›‹o:(›‹v:--sn-text›‹o:);›
+  ‹pr:--accent›‹o::› ‹f:var›‹o:(›‹v:--sn-blue›‹o:);›
+  ‹pr:--accent-alt›‹o::› ‹f:var›‹o:(›‹v:--sn-purple›‹o:);›
+‹o:}›"#
+
+pub const CHART_TS: str = r#"‹c:// Count the bright stars in a constellation›
+‹k:import› ‹o:{› ‹t:Star› ‹o:}› ‹k:from› ‹s:"./sky"›‹o:;›
+
+‹k:interface› ‹t:Constellation› ‹o:{›
+  ‹pr:name›‹o::› ‹t:string›‹o:;›
+  ‹pr:stars›‹o::› ‹t:Star›‹o:[];›
+‹o:}›
+
+‹k:const› ‹v:LIMIT› ‹o:=› ‹n:7›‹o:;›
+
+‹k:export› ‹k:async› ‹k:function› ‹f:chart›‹o:(›‹p:sky›‹o::› ‹t:Constellation›‹o:,› ‹p:max› ‹o:=› ‹v:LIMIT›‹o:)›‹o::› ‹t:Promise›‹o:<›‹t:number›‹o:>› ‹o:{›
+  ‹k:const› ‹v:bright› ‹o:=› ‹p:sky›‹o:.›‹pr:stars›‹o:.›‹f:filter›‹o:((›‹p:s›‹o:)› ‹o:=>› ‹p:s›‹o:.›‹pr:magnitude› ‹o:<› ‹n:2.5›‹o:);›
+  ‹v:console›‹o:.›‹f:log›‹o:(›‹s:`charting ›‹o:${›‹p:sky›‹o:.›‹pr:name›‹o:}›‹s:...`›‹o:);›
+  ‹k:return› ‹v:bright›‹o:.›‹f:slice›‹o:(›‹n:0›‹o:,› ‹p:max›‹o:).›‹pr:length›‹o:;›
+‹o:}›"#
+
+pub const INDEX_HTML: str = r#"‹o:<›‹tg:article› ‹at:class›‹o:=›‹s:"card"› ‹at:data-theme›‹o:=›‹s:"dark"›‹o:>›
+  ‹o:<›‹tg:h1› ‹at:id›‹o:=›‹s:"title"›‹o:>›‹v:Starri Night›‹o:</›‹tg:h1›‹o:>›
+  ‹o:<›‹tg:p›‹o:>›‹v:A soft midnight theme.›‹o:</›‹tg:p›‹o:>›
+  ‹o:<›‹tg:a› ‹at:class›‹o:=›‹s:"btn"› ‹at:href›‹o:=›‹s:"/download"› ‹at:tabindex›‹o:=›‹n:0›‹o:>›
+    ‹v:Get the theme›
+  ‹o:</›‹tg:a›‹o:>›
+‹o:</›‹tg:article›‹o:>›"#
+
+pub const README_MD: str = r#"‹h:# Starri Night›
+
+‹v:A soft, desaturated midnight theme.›
+
+‹h:## Install›
+
+‹v:Read the ›‹o:[›‹l:docs›‹o:](›‹l:https://example.com›‹o:)›‹v: and copy the tokens.›
+
+‹o:-› ‹v:Dark and light palettes›
+‹o:-› ‹v:CSS tokens for websites›
+‹o:-› ‹v:ANSI terminal colours›"#
+
+pub const TERMINAL: str = r#"‹a-g:starri›‹a-bk:@›‹a-b:night› ‹a-m:~/sky› ‹a-c:on› ‹a-bm:main› ‹a-bk:>› ‹a-bw:ls -la›
+‹a-bk:drwxr-xr-x›  ‹a-y:7› ‹a-g:starri› ‹a-w:4096› ‹a-b:.›
+‹a-bk:-rw-r--r--›  ‹a-y:1› ‹a-g:starri› ‹a-w: 812› ‹a-bw:README.md›
+‹a-bk:-rwxr-xr-x›  ‹a-y:1› ‹a-g:starri› ‹a-w: 245› ‹a-g:build.sh›
+‹a-bk:drwxr-xr-x›  ‹a-y:3› ‹a-g:starri› ‹a-w:4096› ‹a-b:constellations/›
+‹a-bk:lrwxrwxrwx›  ‹a-y:1› ‹a-g:starri› ‹a-w:  12› ‹a-c:north -> polaris›
+
+‹a-g:starri›‹a-bk:@›‹a-b:night› ‹a-m:~/sky› ‹a-c:on› ‹a-bm:main› ‹a-bk:>› ‹a-bw:git status -s›
+‹a-r: M› ‹a-bw:preview.html›
+‹a-g:??› ‹a-bw:notes.txt›
+
+‹a-g:starri›‹a-bk:@›‹a-b:night› ‹a-m:~/sky› ‹a-c:on› ‹a-bm:main› ‹a-bk:>› ‹a-bw:npm test›
+‹a-g:pass› ‹a-w:stars are twinkling›
+‹a-g:pass› ‹a-w:constellations chart correctly›
+‹a-y:warn› ‹a-w:1 deprecation warning›
+‹a-r:fail› ‹a-w:moon is missing› ‹a-bk:(expected 1, got› ‹a-y:0›‹a-bk:)›
+
+‹a-g:starri›‹a-bk:@›‹a-b:night› ‹a-m:~/sky› ‹a-c:on› ‹a-bm:main› ‹a-bk:>› ‹caret:›"#
