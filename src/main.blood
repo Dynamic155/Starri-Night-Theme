@@ -1,0 +1,44 @@
+/// Builds the page: compiles `starri_web` to WebAssembly, then writes `../preview.html`.
+namespace starri
+
+const WASM: str = "build/starri.wasm"
+const PAGE: str = "../preview.html"
+
+pub struct WasmBuildFailed {
+    pub log: str
+}
+
+fn compile_wasm() -> Vec<u8> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, WasmBuildFailed } {
+    std.sys.Fs.make_dir_all("build")?
+    let cmd = std.sys.command("blood")
+    cmd.args = [
+        "build", "starri_web.start", "--target", "wasm32-unknown-unknown",
+        "--emit", "cdylib", "--opt", "z", "-o", WASM,
+    ]
+    let result = std.sys.Process.run_status(cmd)?
+    if !(result.status is .Code(0)) { fail WasmBuildFailed { log: "${result.stdout}${result.stderr}" } }
+    std.sys.Fs.read(WASM)?
+}
+
+fn build() -> u64 needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, WasmBuildFailed } {
+    let html = page.render(compile_wasm()?)
+    std.sys.write_text(PAGE, html)?
+    html.len()
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    try {
+        let size = build()?
+        std.sys.Stdio.eprintln("wrote $PAGE ($size bytes)")
+        0
+    } catch {
+        WasmBuildFailed { log } => {
+            std.sys.Stdio.eprintln("could not compile starri_web:\n$log")
+            1
+        }
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("could not read or write $path (run this from the src folder)")
+            1
+        }
+    }
+}

@@ -1,0 +1,436 @@
+/// The page itself, section by section.
+namespace starri.page
+
+struct Accent {
+    name: str
+    short: str
+    role: str
+    about: str
+}
+
+const ACCENTS: [Accent; 9] = [
+    Accent {
+        name: "red"
+        short: "errors"
+        role: "html tags / danger"
+        about: "A rosy coral that flags trouble without shouting. Markup tags, failed builds and destructive buttons."
+    },
+    Accent {
+        name: "orange"
+        short: "numbers"
+        role: "numbers / constants / attributes"
+        about: "Peachy and warm. Literal values and italic attribute names, easy to spot in a wall of text."
+    },
+    Accent {
+        name: "yellow"
+        short: "types"
+        role: "types / classes / warning"
+        about: "A creamy gold for type names and cautions, soft enough to read for hours."
+    },
+    Accent {
+        name: "green"
+        short: "strings"
+        role: "strings / success"
+        about: "A gentle sage. Quoted text and every passing test."
+    },
+    Accent {
+        name: "teal"
+        short: "properties"
+        role: "properties / object keys"
+        about: "Cool aqua that keeps keys distinct from the strings beside them."
+    },
+    Accent {
+        name: "cyan"
+        short: "operators"
+        role: "operators / links / info"
+        about: "Sky blue for punctuation and anything you can click."
+    },
+    Accent {
+        name: "blue"
+        short: "functions"
+        role: "functions / headings / accent"
+        about: "The cornflower heart of the theme, and the default accent for the whole interface."
+    },
+    Accent {
+        name: "purple"
+        short: "keywords"
+        role: "keywords / storage / accent-alt"
+        about: "Lavender for the words that give code its shape, and the secondary accent."
+    },
+    Accent {
+        name: "pink"
+        short: "parameters"
+        role: "parameters"
+        about: "Candy blush, set in italics so function arguments always stand out."
+    },
+]
+
+struct Alias {
+    name: str
+    source: str
+    swatch: str
+}
+
+const ALIASES: [Alias; 14] = [
+    Alias { name: "--bg", source: "base", swatch: "--bg" },
+    Alias { name: "--bg-subtle", source: "mantle", swatch: "--bg-subtle" },
+    Alias { name: "--surface", source: "surface0", swatch: "--surface" },
+    Alias { name: "--surface-hover", source: "surface1", swatch: "--surface-hover" },
+    Alias { name: "--border", source: "surface2", swatch: "--border-strong" },
+    Alias { name: "--muted", source: "overlay2", swatch: "--muted" },
+    Alias { name: "--fg-secondary", source: "subtext", swatch: "--fg-secondary" },
+    Alias { name: "--fg", source: "text", swatch: "--fg" },
+    Alias { name: "--accent", source: "blue", swatch: "--accent" },
+    Alias { name: "--accent-alt", source: "purple", swatch: "--accent-alt" },
+    Alias { name: "--success", source: "green", swatch: "--success" },
+    Alias { name: "--warning", source: "yellow", swatch: "--warning" },
+    Alias { name: "--danger", source: "red", swatch: "--danger" },
+    Alias { name: "--info", source: "cyan", swatch: "--info" },
+]
+
+struct Mapping {
+    token: str
+    tone: str
+    class: str
+}
+
+const SYNTAX: [Mapping; 14] = [
+    Mapping { token: "comments", tone: "overlay1", class: "it" },
+    Mapping { token: "strings", tone: "green", class: "" },
+    Mapping { token: "numbers, constants", tone: "orange", class: "" },
+    Mapping { token: "keywords, storage", tone: "purple", class: "" },
+    Mapping { token: "operators, punctuation", tone: "cyan", class: "" },
+    Mapping { token: "functions", tone: "blue", class: "" },
+    Mapping { token: "types, classes", tone: "yellow", class: "" },
+    Mapping { token: "variables", tone: "text", class: "" },
+    Mapping { token: "parameters", tone: "pink", class: "it" },
+    Mapping { token: "properties, keys", tone: "teal", class: "" },
+    Mapping { token: "html tags", tone: "red", class: "" },
+    Mapping { token: "attributes", tone: "orange", class: "it" },
+    Mapping { token: "markdown headings", tone: "blue", class: "bd" },
+    Mapping { token: "links", tone: "cyan", class: "" },
+]
+
+struct Link {
+    id: str
+    label: str
+}
+
+const MENU: [Link; 7] = [
+    Link { id: "dark", label: "dark" },
+    Link { id: "light", label: "light" },
+    Link { id: "accents", label: "accents" },
+    Link { id: "tokens", label: "tokens" },
+    Link { id: "syntax", label: "syntax" },
+    Link { id: "terminal", label: "terminal" },
+    Link { id: "ui", label: "interface" },
+]
+
+pub struct Stat {
+    pub count: u64
+    pub label: str
+}
+
+pub const STATS: [Stat; 4] = [
+    Stat { count: 20, label: "dark colours" },
+    Stat { count: 20, label: "light colours" },
+    Stat { count: 14, label: "css aliases" },
+    Stat { count: 16, label: "ansi slots" },
+]
+
+fn title(index: u64, heading: str, note: str) -> str {
+    let attrs = starri.html.reveal("sec-title", "title", index, "")
+    "<div $attrs><h1>$heading</h1><h2>$note</h2></div>\n"
+}
+
+fn pane(index: u64, heading: str, body: str) -> str {
+    let attrs = starri.html.reveal("pane", "pane", index, "")
+    "<div $attrs><div class=\"pane-title\">$heading</div>\n$body</div>\n"
+}
+
+fn split(left: str, right: str) -> str {
+    "<div class=\"split\">\n$left<div class=\"rule\"></div>\n$right</div>\n"
+}
+
+fn section(id: str, body: str) -> str {
+    "<section id=\"$id\">\n$body</section>\n\n"
+}
+
+fn menu() -> str {
+    let links = ""
+    for l in MENU { links.push("<a href=\"#${l.id}\">${l.label}</a>\n") }
+    """
+    <nav class="menu">
+    <div class="menu-brand"><div><small>theme preview</small><b>starri night</b></div></div>
+    <div class="menu-line"></div>
+    <div class="menu-links">
+    $links</div>
+    <div class="menu-line"></div>
+    <button class="menu-toggle" type="button" aria-label="Toggle light and dark page theme" data-on="theme"><span id="toggle-label">light</span></button>
+    </nav>
+
+    """
+}
+
+fn hero() -> str {
+    let chips = ""
+    let n: u64 = 0
+    for a in ACCENTS {
+        chips.push("<div class=\"chip-row\" style=\"--c:var(--sn-${a.name});--n:$n\"><b>${a.name}</b><em>${a.short}</em></div>\n")
+        n += 1
+    }
+    """
+    <header class="hero">
+    <div class="hero-left">
+    <div class="hero-art" aria-hidden="true"><img src="assets/shiro.png" alt=""></div>
+    <div class="hero-tag">a color theme</div>
+    <div class="hero-name">starri<span>night</span></div>
+    <p class="hero-blurb">Named after one of my old usernames, <b>Starri</b>. A soft, desaturated midnight blue with pastel highlights, taking inspiration from a few of my favourite themes. Twenty colours in dark, twenty in light, one tidy set of tokens for the web and a matching terminal.</p>
+    <div class="hero-actions">
+    <a class="btn btn-primary" href="#dark">see the palette</a>
+    <a class="btn btn-ghost" href="#syntax">read some code</a>
+    </div>
+    </div>
+    <div class="hero-rule"></div>
+    <aside class="hero-right">
+    <h3>the accents</h3>
+    $chips</aside>
+    </header>
+
+    <div class="crumbs">
+    <a href="#dark">dark palette</a><a href="#light">light palette</a><a href="#accents">accent specimens</a>
+    <span>viewing the preview</span>
+    </div>
+    <div class="band"></div>
+
+    """
+}
+
+fn palette(light: bool) -> str {
+    let theme = if light { "light" } else { "dark" }
+    let first: u64 = if light { starri.palette.TONES.len() } else { 0 }
+    let out = "<div class=\"pal\" data-theme=\"$theme\">\n"
+    for i in 0..starri.palette.TONES.len() {
+        let tone = starri.palette.TONES[i]
+        let hex = if light { tone.light.clone() } else { tone.dark.clone() }
+        let kind = if i < starri.palette.NEUTRALS { "neutral" } else { "accent" }
+        let attrs = starri.html.reveal("sw", "swatch", first + i, "--c:$hex;--ink:${starri.palette.ink(hex)}")
+        out.push("<div $attrs data-on=\"copy:$hex\"><span>$kind</span><b>${tone.name}</b><small>$hex</small></div>\n")
+    }
+    out.push("</div>\n")
+    out
+}
+
+fn accents() -> str {
+    let out = "<div class=\"spec\">\n"
+    let i: u64 = 0
+    for a in ACCENTS {
+        let attrs = starri.html.reveal("spec-cell", "accent", i, "--c:var(--sn-${a.name})")
+        out.push("<div $attrs><h1>${a.name}</h1><h2>${a.role}</h2><p>${a.about}</p><code>--sn-${a.name}</code></div>\n")
+        i += 1
+    }
+    out.push("</div>\n")
+    out
+}
+
+fn tokens() -> str {
+    let window = "<div class=\"win\"><div class=\"win-bar\"><div class=\"tabs\"><span class=\"tab\" aria-selected=\"true\">tokens.css</span></div></div>\n"
+    window.push(starri.html.code(starri.samples.TOKENS_CSS, ""))
+    window.push("</div>\n")
+    let list = "<div class=\"alias\">\n"
+    for a in ALIASES {
+        list.push("<div style=\"--c:var(${a.swatch})\"><i></i><b>${a.name}</b><span>${a.source}</span></div>\n")
+    }
+    list.push("</div>\n")
+    split(pane(0, "tokens.css", window), pane(1, "semantic aliases", list))
+}
+
+fn syntax() -> str {
+    let window = """
+    <div class="win"><div class="win-bar"><div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="ts" data-on="tab:ts">chart.ts</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="html" data-on="tab:html">index.html</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="md" data-on="tab:md">README.md</button>
+    </div></div>
+
+    """
+    window.push(starri.html.code(starri.samples.CHART_TS, " data-pane=\"ts\""))
+    window.push(starri.html.code(starri.samples.INDEX_HTML, " data-pane=\"html\" hidden"))
+    window.push(starri.html.code(starri.samples.README_MD, " data-pane=\"md\" hidden"))
+    window.push("</div>\n")
+    let legend = "<div class=\"legend\">\n"
+    for m in SYNTAX {
+        legend.push("<div style=\"--c:var(--sn-${m.tone})\">${m.token}<em class=\"${m.class}\">${m.tone}</em></div>\n")
+    }
+    legend.push("</div>\n")
+    split(pane(2, "editor", window), pane(3, "token map", legend))
+}
+
+fn ansi(label: str, slots: [starri.palette.Slot]) -> str {
+    let out = "<p class=\"ansi-label\">$label</p>\n<div class=\"ansi\">\n"
+    for s in slots {
+        out.push("<div style=\"background:${s.hex};color:${starri.palette.ink(s.hex)}\" title=\"${s.hex} (click to copy)\" data-on=\"copy:${s.hex}\">${s.name}</div>\n")
+    }
+    out.push("</div>\n")
+    out
+}
+
+fn terminal() -> str {
+    let window = "<div class=\"term\" data-theme=\"dark\" data-see=\"term-0\"><div class=\"win-bar\"><div class=\"ttl\">starri@night: ~/sky</div></div>\n"
+    window.push(starri.html.terminal(starri.samples.TERMINAL))
+    window.push("</div>\n")
+    let colours = ansi("normal", starri.palette.ANSI_NORMAL)
+    colours.push(ansi("bright", starri.palette.ANSI_BRIGHT))
+    let bg = starri.palette.dark("base")
+    let fg = starri.palette.dark("text")
+    colours.push("<div class=\"term-meta\"><div><b>bg</b> $bg</div><div><b>fg</b> $fg</div></div>\n")
+    split(pane(4, "zsh", window), pane(5, "ansi colours", colours))
+}
+
+fn alert(tone: str, heading: str, text: str) -> str {
+    "<div class=\"alert\" style=\"--c:var(--$tone)\"><div><b>$heading</b><span>$text</span></div></div>\n"
+}
+
+fn progress(index: u64, label: str, percent: u64) -> str {
+    "<div><div class=\"bar-row\"><span>$label</span><b>$percent%</b></div><div class=\"bar\" data-see=\"bar-$index\"><i style=\"width:$percent%\"></i></div></div>\n"
+}
+
+fn component(index: u64, style: str, heading: str, body: str) -> str {
+    let attrs = starri.html.reveal("", "part", index, style)
+    "<div $attrs><div class=\"pane-title\">$heading</div>\n$body</div>\n"
+}
+
+fn components() -> str {
+    let tags = ""
+    for t in ["success", "warning", "danger", "info"] {
+        tags.push("<span class=\"tag\" style=\"--c:var(--$t)\">$t</span>\n")
+    }
+    let buttons = """
+    <div class="stack">
+    <div class="tags"><a class="btn btn-primary">accent</a><a class="btn btn-alt">accent alt</a><a class="btn btn-ghost">ghost</a></div>
+    <div class="tags" style="margin-top:14px">
+    $tags<span class="tag" style="--c:var(--accent-alt)">alt</span>
+    </div>
+    </div>
+
+    """
+    let alerts = "<div class=\"stack\">\n"
+    alerts.push(alert("success", "all set", "Your theme was applied."))
+    alerts.push(alert("warning", "heads up", "One colour is below AA contrast."))
+    alerts.push(alert("danger", "uh oh", "Couldn't find that constellation."))
+    alerts.push(alert("info", "did you know", "Light mode uses deeper accents."))
+    alerts.push("</div>\n")
+    let form = """
+    <div class="stack">
+    <div class="field"><label for="f1">username</label><input class="input" id="f1" placeholder="starri" value="starri"></div>
+    <div class="field"><label for="f2">favourite star</label><input class="input" id="f2" placeholder="try focusing me"></div>
+    <label class="switch"><input type="checkbox" checked><i></i>twinkle animation</label>
+    <label class="switch"><input type="checkbox"><i></i>scanlines</label>
+    </div>
+
+    """
+    let bars = "<div class=\"stack\" style=\"gap:22px\">\n"
+    bars.push(progress(0, "blue", 86))
+    bars.push(progress(1, "purple", 64))
+    bars.push(progress(2, "stars charted", 38))
+    bars.push("</div>\n")
+    let card = """
+    <div class="card">
+    <h3>out of the dark</h3>
+    <h4>posted just a few seconds ago</h4>
+    <p>Soft backgrounds, quiet borders and pastel highlights. The accent is blue, with purple for a secondary voice. <a class="inline" href="#top">Links are cyan</a> and fade to full-strength text on hover. Surfaces step up in tiny increments so panels feel layered without ever getting loud.</p>
+    <a class="btn btn-primary" href="#top">back to the top</a>
+    </div>
+
+    """
+    let out = "<div class=\"comp\">\n"
+    out.push(component(0, "", "buttons", buttons))
+    out.push(component(1, "", "alerts", alerts))
+    out.push(component(2, "", "form", form))
+    out.push(component(3, "", "progress", bars))
+    out.push(component(4, "grid-column:span 2", "card", card))
+    out.push("</div>\n")
+    out
+}
+
+fn strip() -> str {
+    let out = "<div class=\"strip\">\n"
+    let i: u64 = 0
+    for (label, tone) in [("functions", "blue"), ("keywords", "purple"), ("strings", "green"), ("parameters", "pink")] {
+        let hex = starri.palette.dark(tone).replace("#", "")
+        let attrs = starri.html.reveal("", "strip", i, "--c:var(--sn-$tone)")
+        out.push("<div $attrs><h1>$label</h1><h2>$tone / $hex</h2></div>\n")
+        i += 1
+    }
+    out.push("</div>\n")
+    out
+}
+
+fn stats() -> str {
+    let out = "<div class=\"stats\">\n"
+    for i in 0..STATS.len() {
+        let attrs = starri.html.reveal("", "stat", i, "")
+        out.push("<div $attrs><b>${STATS[i].count}</b><span>${STATS[i].label}</span></div>\n")
+    }
+    out.push("</div>\n")
+    out
+}
+
+const FOOTER: str = """
+    <footer>
+    <span>starri night / theme preview</span>
+    <a href="#top">back to top</a>
+    </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    """
+
+const HEAD: str = """
+    <!DOCTYPE html>
+    <!-- Generated by src/main.blood. Edit the .blood files, not this one. -->
+    <html lang="en" data-theme="dark">
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Starri Night theme preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,800&display=swap" rel="stylesheet">
+    <style>
+
+    """
+
+/// The whole document. `wasm` is the compiled `starri_web` module.
+pub fn render(wasm: [u8]) -> str {
+    let base = starri.palette.dark("base")
+    let text = starri.palette.dark("text")
+    let out = HEAD.clone()
+    out.push(starri.style.sheet())
+    out.push("</style>\n</head>\n<body>\n")
+    out.push(starri.sky.render())
+    out.push("<div class=\"scroll-progress\" id=\"progress\" aria-hidden=\"true\"></div>\n\n<div class=\"page\" id=\"top\">\n")
+    out.push(menu())
+    out.push(hero())
+    let page: Vec<(str, str, str, str)> = [
+        ("dark", "dark palette", "click any swatch to copy its hex", palette(false)),
+        ("light", "light palette", "deeper accents so everything stays readable on pale blue", palette(true)),
+        ("accents", "accent specimens", "where each colour shows up in the theme", accents()),
+        ("tokens", "css tokens", "for websites, this whole page runs on them", tokens()),
+        ("syntax", "code syntax", "switch the page theme up top to see it in light", syntax()),
+        ("terminal", "terminal", "background $base / foreground $text", terminal()),
+        ("ui", "interface", "the semantic aliases, put to work", "${components()}${strip()}"),
+    ]
+    let i: u64 = 0
+    for (id, heading, note, body) in page {
+        out.push(section(id, "${title(i, heading, note)}$body"))
+        i += 1
+    }
+    out.push(stats())
+    out.push(FOOTER)
+    out.push("<script>\n")
+    out.push(starri.loader.script(wasm))
+    out.push("</script>\n</body>\n</html>\n")
+    out
+}

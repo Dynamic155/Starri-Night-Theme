@@ -1,0 +1,74 @@
+/// The bridge between the browser and `starri_web`.
+///
+/// Browsers can only start WebAssembly from JavaScript, so these few lines load the module, give
+/// it DOM access and pass events in. They make no decisions: all behaviour is in `web/web.blood`.
+namespace starri.loader
+
+const BEFORE: str = r#"(async () => {
+  const root = document.documentElement, all = s => document.querySelectorAll(s);
+  let e, h, busy = false;
+  const text = (p, n) => new TextDecoder().decode(new Uint8Array(e.memory.buffer, p >>> 0, n >>> 0));
+  const env = {
+    host_text: (a, b, c, d) => all(text(a, b)).forEach(x => { x.textContent = text(c, d); }),
+    host_attr: (a, b, c, d, f, g) => all(text(a, b)).forEach(x => x.setAttribute(text(c, d), text(f, g))),
+    host_flag: (a, b, c, d, on) => all(text(a, b)).forEach(x => x.toggleAttribute(text(c, d), !!on)),
+    host_class: (a, b, c, d, on) => all(text(a, b)).forEach(x => x.classList.toggle(text(c, d), !!on)),
+    host_style: (a, b, c, d, f, g) => all(text(a, b)).forEach(x => x.style.setProperty(text(c, d), text(f, g))),
+    host_copy: (a, b) => { navigator.clipboard?.writeText(text(a, b)).catch(() => {}); },
+    host_save: (a, b, c, d) => { try { localStorage.setItem(text(a, b), text(c, d)); } catch {} },
+  };
+  const send = (f, ...args) => {
+    const sent = args.map(a => {
+      if (typeof a !== 'string') return [a];
+      const b = new TextEncoder().encode(a), p = e.blood_alloc(b.length || 1, 16) >>> 0;
+      new Uint8Array(e.memory.buffer).set(b, p);
+      return [p, b.length];
+    });
+    const r = f(...sent.flat());
+    sent.forEach(s => { if (s.length > 1) e.blood_free(s[0], s[1] || 1); });
+    return r;
+  };
+  const frame = now => { busy = !!e.starri_frame(h, now); if (busy) requestAnimationFrame(frame); };
+  const wake = () => { if (!busy) { busy = true; requestAnimationFrame(frame); } };
+  const watch = (sel, options, hit) => {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) hit(x.target, io); }), options);
+    all(sel).forEach(x => io.observe(x));
+  };
+  try {
+    root.classList.add('live');
+    const bytes = Uint8Array.from(atob(""#
+
+const AFTER: str = r#""), c => c.charCodeAt(0));
+    let mod;
+    try { mod = new WebAssembly.Module(bytes); } catch { mod = await WebAssembly.compile(bytes); }
+    e = new WebAssembly.Instance(mod, { env }).exports;
+    e.__wasm_call_ctors?.();
+    let saved = '';
+    try { saved = localStorage.getItem('sn-preview-theme') || ''; } catch {}
+    h = send(e.starri_start, saved, location.search);
+    addEventListener('click', ev => {
+      const t = ev.target.closest('[data-on]');
+      if (t) { send(e.starri_click, h, t.dataset.on, performance.now()); wake(); }
+    });
+    const scroll = () => e.starri_scroll(h, scrollY, root.scrollHeight - innerHeight);
+    addEventListener('scroll', scroll, { passive: true });
+    scroll();
+    watch('[data-see]', { threshold: .12, rootMargin: '0px 0px -40px 0px' }, (x, io) => {
+      io.unobserve(x);
+      send(e.starri_seen, h, x.dataset.see, performance.now());
+      wake();
+    });
+    watch('section[id]', { rootMargin: '-30% 0px -60% 0px' }, x => send(e.starri_section, h, x.id));
+  } catch (err) {
+    root.classList.remove('live');
+    console.error(err);
+  }
+})();
+"#
+
+pub fn script(wasm: [u8]) -> str {
+    let out = BEFORE.clone()
+    out.push(std.enc.base64_str(wasm, .Standard))
+    out.push(AFTER)
+    out
+}

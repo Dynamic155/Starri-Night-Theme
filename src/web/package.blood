@@ -1,0 +1,12 @@
+/// What the page does in the browser, compiled to WebAssembly.
+Package {
+    name: "starri_web"
+    version: "0.1.0"
+    deps: [Dep { name: "starri", caps: [.Fs, .Process, .Stdio] }]
+    caps: [.Fs, .Process, .Stdio]
+    ffi: Ffi {
+        symbols: ["host_*", "starri_*"]
+        // The host functions are supplied by the page when it loads the module.
+        common: Link { ld_flags: ["--allow-undefined"] }
+    }
+}

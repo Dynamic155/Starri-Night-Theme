@@ -1,0 +1,23 @@
+/// Decisions the browser runtime makes, kept free of browser calls.
+namespace starri.motion
+
+/// How long a footer number takes to count up, in milliseconds.
+pub const COUNT_MS: f64 = 1100.0
+
+/// The number to show `elapsed` milliseconds into a count to `end`, easing out.
+pub fn count_at(end: u64, elapsed: f64) -> u64 {
+    if elapsed <= 0.0 { return 0 }
+    if elapsed >= COUNT_MS { return end }
+    let left = 1.0 - elapsed / COUNT_MS
+    std.f64.floor(end.to_f64() * (1.0 - left * left * left) + 0.5).to_u64()
+}
+
+/// How far down the page the reader is, 0 to 1.
+pub fn scrolled(y: f64, height: f64) -> f64 {
+    if height <= 0.0 || y <= 0.0 { 0.0 } else if y >= height { 1.0 } else { y / height }
+}
+
+/// A shared `?light` link wins over the saved theme.
+pub fn starts_light(saved: str, query: str) -> bool {
+    query == "?light" || saved == "light"
+}

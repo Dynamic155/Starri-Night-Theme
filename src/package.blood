@@ -1,0 +1,7 @@
+/// Renders `preview.html`.
+Package {
+    name: "starri"
+    version: "0.1.0"
+    entry: "starri.main"
+    caps: [.Fs, .Process, .Stdio]
+}

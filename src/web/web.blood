@@ -1,0 +1,125 @@
+/// Everything the page does in the browser. Compiled to WebAssembly and embedded in the page.
+/// The arithmetic is in `starri.motion`, where it can be tested natively.
+namespace starri_web
+
+/// The browser, as `loader.blood` provides it. `sel` is a CSS selector.
+pub extern service Host {
+    fn text(sel: [u8], value: [u8]) = "host_text"
+    fn attr(sel: [u8], name: [u8], value: [u8]) = "host_attr"
+    fn flag(sel: [u8], name: [u8], on: bool) = "host_flag"
+    fn class(sel: [u8], name: [u8], on: bool) = "host_class"
+    fn style(sel: [u8], name: [u8], value: [u8]) = "host_style"
+    fn copy(value: [u8]) = "host_copy"
+    fn save(key: [u8], value: [u8]) = "host_save"
+}
+
+const TOAST_MS: f64 = 1400.0
+
+/// One footer number counting up from zero.
+@derive(Copy)
+struct Counter {
+    index: u64
+    started: f64
+}
+
+pub struct State {
+    light: bool = false
+    toast_until: Option<f64> = .None
+    counters: Vec<Counter> = []
+}
+
+fn show_theme(s: State) needs { Host } {
+    let name = if s.light { "light" } else { "dark" }
+    let other = if s.light { "dark" } else { "light" }
+    Host.attr(":root", "data-theme", name)
+    Host.text("#toggle-label", other)
+    Host.save("sn-preview-theme", name)
+}
+
+fn show_tab(tab: str) needs { Host } {
+    Host.attr("[data-tab]", "aria-selected", "false")
+    Host.attr("[data-tab=\"$tab\"]", "aria-selected", "true")
+    Host.flag("[data-pane]", "hidden", true)
+    Host.flag("[data-pane=\"$tab\"]", "hidden", false)
+}
+
+fn copy(mut s: State, hex: str, now: f64) needs { Host } {
+    Host.copy(hex)
+    Host.text("#toast", "copied $hex")
+    Host.class("#toast", "show", true)
+    s.toast_until = .Some(now + TOAST_MS)
+}
+
+fn act(mut s: State, action: str, now: f64) needs { Host } {
+    if action == "theme" {
+        s.light = !s.light
+        show_theme(s)
+    } else if action.starts_with("tab:") {
+        show_tab(action.replace("tab:", ""))
+    } else if action.starts_with("copy:") {
+        copy(mut s, action.replace("copy:", ""), now)
+    }
+}
+
+/// Advances running animations. Returns whether another frame is needed.
+fn step(mut s: State, now: f64) -> bool needs { Host } {
+    if s.toast_until is .Some(at) && now >= at {
+        Host.class("#toast", "show", false)
+        s.toast_until = .None
+    }
+    for c in s.counters {
+        let n = starri.motion.count_at(starri.page.STATS[c.index].count, now - c.started)
+        Host.text("[data-see=\"stat-${c.index}\"] b", "$n")
+    }
+    s.counters.retain { c => now - c.started < starri.motion.COUNT_MS }
+    s.toast_until.is_some() || !s.counters.is_empty()
+}
+
+fn utf8(b: [u8]) -> str { std.text.from_utf8_slice(b) ?? "" }
+
+@export("starri_click")
+pub fn click(h: u64, action: [u8], now: f64) needs { Host } {
+    let s: State = std.hot.box_take(h)
+    act(mut s, utf8(action), now)
+    std.hot.box_put(h, move s)
+}
+
+/// An element scrolled into view for the first time.
+@export("starri_seen")
+pub fn seen(h: u64, key: [u8], now: f64) needs { Host } {
+    let name = utf8(key)
+    Host.class("[data-see=\"$name\"]", "in", true)
+    if name.starts_with("stat-") {
+        let s: State = std.hot.box_take(h)
+        s.counters.push(Counter { index: std.num.parse_u64(name.replace("stat-", "")) ?? 0, started: now })
+        std.hot.box_put(h, move s)
+    }
+}
+
+/// A section reached the reading position, so its menu link lights up.
+@export("starri_section")
+pub fn section(_h: u64, id: [u8]) needs { Host } {
+    Host.class(".menu-links a", "on", false)
+    Host.class(".menu-links a[href=\"#${utf8(id)}\"]", "on", true)
+}
+
+@export("starri_scroll")
+pub fn scroll(_h: u64, y: f64, height: f64) needs { Host } {
+    let thousandths = std.f64.floor(starri.motion.scrolled(y, height) * 1000.0).to_u64()
+    Host.style("#progress", "transform", "scaleX(calc($thousandths / 1000))")
+}
+
+@export("starri_frame")
+pub fn frame(h: u64, now: f64) -> bool needs { Host } {
+    let s: State = std.hot.box_take(h)
+    let more = step(mut s, now)
+    std.hot.box_put(h, move s)
+    more
+}
+
+@export("starri_start")
+pub fn start(saved: [u8], query: [u8]) -> u64 needs { Host } {
+    let s = State { light: starri.motion.starts_light(utf8(saved), utf8(query)) }
+    show_theme(s)
+    std.hot.box_new(move s)
+}
